@@ -1,0 +1,37 @@
+{
+  "name": "Absence",
+  "type": "object",
+  "properties": {
+    "barber_id": {
+      "type": "string",
+      "description": "ID do barbeiro"
+    },
+    "barber_name": {
+      "type": "string",
+      "description": "Nome do barbeiro"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da aus\u00eancia"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Hor\u00e1rio de in\u00edcio da aus\u00eancia (ex: 09:00)"
+    },
+    "end_time": {
+      "type": "string",
+      "description": "Hor\u00e1rio de fim da aus\u00eancia (ex: 12:00)"
+    },
+    "is_full_day": {
+      "type": "boolean",
+      "description": "Se \u00e9 aus\u00eancia de dia inteiro",
+      "default": true
+    },
+    "reason": {
+      "type": "string",
+      "description": "Motivo da aus\u00eancia (opcional)"
+    }
+  },
+  "required": [
+ 

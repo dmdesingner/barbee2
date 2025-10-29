@@ -1,0 +1,37 @@
+
+import React from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { 
+  Home, 
+  Calendar, 
+  Scissors, 
+  User, 
+  Image,
+  Menu,
+  Phone,
+  MapPin,
+  Instagram,
+  LogOut,
+  Star,
+  Mail,
+  MessageSquare
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import ConnectionStatus from "@/components/ConnectionStatus";
+
+c

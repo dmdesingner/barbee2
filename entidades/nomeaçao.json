@@ -1,0 +1,46 @@
+{
+  "name": "Appointment",
+  "type": "object",
+  "properties": {
+    "client_email": {
+      "type": "string",
+      "description": "Email do cliente"
+    },
+    "client_name": {
+      "type": "string",
+      "description": "Nome do cliente"
+    },
+    "client_phone": {
+      "type": "string",
+      "description": "Telefone do cliente"
+    },
+    "barber_id": {
+      "type": "string",
+      "description": "ID do barbeiro"
+    },
+    "barber_name": {
+      "type": "string",
+      "description": "Nome do barbeiro"
+    },
+    "service_id": {
+      "type": "string",
+      "description": "ID do servi\u00e7o"
+    },
+    "service_name": {
+      "type": "string",
+      "description": "Nome do servi\u00e7o"
+    },
+    "service_price": {
+      "type": "number",
+      "description": "Pre\u00e7o do servi\u00e7o"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Data do agendamento"
+    },
+    "time": {
+      "type": "string",
+      "description": "Hor\u00e1rio do agendamento"
+    },
+ 

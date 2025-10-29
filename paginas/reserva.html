@@ -1,0 +1,158 @@
+
+import React, { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Calendar } from "@/components/ui/calendar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Calendar as CalendarIcon, Clock, DollarSign, User, Check, Scissors, Phone, Coffee } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { format, startOfToday, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+export default function Booking() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [step, setStep] = useState(1);
+  const [selectedService, setSelectedService] = useState(null);
+  const [selectedBarber, setSelectedBarber] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
+  const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [user, setUser] = useState(null);
+  const [isGuest, setIsGuest] = useState(false);
+
+  // Carregar dados do usuário logado
+  useEffect(() => {
+    const guestMode = localStorage.getItem('guest_mode');
+    if (guestMode === 'true') {
+      setIsGuest(true);
+      return;
+    }
+
+    const loadUser = async () => {
+      try {
+        const userData = await base44.auth.me();
+        setUser(userData);
+        // Preencher automaticamente os dados do usuário logado
+        setClientName(userData.full_name || "");
+        setClientPhone(userData.phone || "");
+      } catch (error) {
+        setIsGuest(true);
+      }
+    };
+    loadUser();
+  }, []);
+
+  const { data: services, isLoading: servicesLoading } = useQuery({
+    queryKey: ['services'],
+    queryFn: () => base44.entities.Service.filter({ is_active: true }),
+    initialData: [],
+    refetchInterval: 5000,
+  });
+
+  const { data: barbers, isLoading: barbersLoading } = useQuery({
+    queryKey: ['barbers'],
+    queryFn: () => base44.entities.Barber.filter({ is_active: true }),
+    initialData: [],
+    refetchInterval: 5000,
+  });
+
+  const { data: appointments } = useQuery({
+    queryKey: ['appointments'],
+    queryFn: () => base44.entities.Appointment.filter({ status: 'confirmado' }),
+    initialData: [],
+    refetchInterval: 3000,
+  });
+
+  const { data: absences } = useQuery({
+    queryKey: ['absences'],
+    queryFn: () => base44.entities.Absence.list(),
+    initialData: [],
+    refetchInterval: 3000,
+  });
+
+  const createAppointmentMutation = useMutation({
+    mutationFn: (data) => base44.entities.Appointment.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['client-appointments'] });
+      alert('Agendamento realizado com sucesso!');
+      navigate(createPageUrl("Home"));
+    },
+  });
+
+  const getAvailableBarbers = (dateToCheck = selectedDate) => {
+    if (!dateToCheck || !barbers || absences.length === 0) return barbers;
+    
+    const dateStr = format(dateToCheck, 'yyyy-MM-dd');
+    const absentBarberIds = absences
+      .filter(a => a.date === dateStr && a.is_full_day)
+      .map(a => a.barber_id);
+    
+    return barbers.filter(b => !absentBarberIds.includes(b.id));
+  };
+
+  const getAvailableTimes = () => {
+    if (!selectedBarber || !selectedDate) return [];
+    
+    const dayOfWeek = format(selectedDate, 'EEEE', { locale: ptBR }).toLowerCase();
+    const dayMap = {
+      'domingo': 'sunday',
+      'segunda-feira': 'monday',
+      'terça-feira': 'tuesday',
+      'quarta-feira': 'wednesday',
+      'quinta-feira': 'thursday',
+      'sexta-feira': 'friday',
+      'sábado': 'saturday'
+    };
+    
+    const workHours = selectedBarber.work_hours?.[dayMap[dayOfWeek]] || [];
+    
+    // Filtrar horários de almoço
+    let availableHours = workHours;
+    if (selectedBarber.lunch_break?.start && selectedBarber.lunch_break?.end) {
+      availableHours = availableHours.filter(time => {
+        return time < selectedBarber.lunch_break.start || time >= selectedBarber.lunch_break.end;
+      });
+    }
+    
+    // Filtrar horários já ocupados por agendamentos
+    const bookedTimes = appointments
+      .filter(apt => 
+        apt.barber_id === selectedBarber.id && 
+        apt.date === format(selectedDate, 'yyyy-MM-dd') &&
+        apt.status !== 'cancelado'
+      )
+      .map(apt => apt.time);
+    
+    // Filtrar horários de ausências parciais
+    const dateStr = format(selectedDate, 'yyyy-MM-dd');
+    const partialAbsences = absences.filter(a => 
+      a.barber_id === selectedBarber.id && 
+      a.date === dateStr && 
+      !a.is_full_day &&
+      a.start_time &&
+      a.end_time
+    );
+    
+    availableHours = availableHours.filter(time => {
+      // Verificar se está ocupado por agendamento
+      if (bookedTimes.includes(time)) return false;
+      
+      // Verificar se está em período de ausência parcial
+      for (const absence of partialAbsences) {
+        if (time >= absence.start_time && time < absence.end_time) {
+          return false;
+        }
+      }
+      
+      return true;
+ 

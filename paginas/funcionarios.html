@@ -1,0 +1,145 @@
+
+import React, { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { DollarSign, TrendingUp, Calendar, Scissors, User, ChevronLeft, ChevronRight, History, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { format, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { toast } from "sonner";
+
+export default function Funcionarios() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  
+  // Estado para o mês/ano selecionado - sempre inicia no mês atual
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+
+  // Estado para armazenar datas de reset por barbeiro
+  const [barberResetDates, setBarberResetDates] = useState(() => {
+    const saved = localStorage.getItem('barber_reset_dates');
+    const dates = saved ? JSON.parse(saved) : {};
+    
+    // RESET DO RAFAEL - ID: 68ffd61917d65b3045e405c6
+    const now = new Date().toISOString();
+    dates['68ffd61917d65b3045e405c6'] = now;
+    localStorage.setItem('barber_reset_dates', JSON.stringify(dates));
+    
+    return dates;
+  });
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const userData = await base44.auth.me();
+        setUser(userData);
+        setIsAdmin(userData.role === 'admin');
+        
+        if (userData.role !== 'admin') {
+          navigate(createPageUrl("Home"));
+        }
+      } catch (error) {
+        console.error('Auth error:', error);
+        navigate(createPageUrl("Home"));
+      }
+    };
+    loadUser();
+  }, [navigate]);
+
+  const { data: barbers, isLoading: barbersLoading } = useQuery({
+    queryKey: ['barbers'],
+    queryFn: async () => {
+      const allBarbers = await base44.entities.Barber.filter({ is_active: true });
+      // Filtrar para remover o barbeiro Digão
+      return allBarbers.filter(b => !b.name.toLowerCase().includes('digão') && !b.name.toLowerCase().includes('digao'));
+    },
+    enabled: isAdmin,
+    initialData: [],
+    refetchInterval: 3000,
+  });
+
+  const { data: commissions, isLoading: commissionsLoading } = useQuery({
+    queryKey: ['commissions'],
+    queryFn: () => base44.entities.Commission.list('-created_date'),
+    enabled: isAdmin,
+    initialData: [],
+    refetchInterval: 2000,
+    refetchOnWindowFocus: true,
+  });
+
+  const deleteCommissionMutation = useMutation({
+    mutationFn: (commissionId) => base44.entities.Commission.delete(commissionId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['commissions'] });
+      toast.success('Comissão excluída com sucesso!');
+    },
+    onError: () => {
+      toast.error('Erro ao excluir comissão');
+    }
+  });
+
+  const handleDeleteCommission = (commission) => {
+    if (confirm(`Tem certeza que deseja excluir o atendimento de ${commission.client_name}?\n\nServiço: ${commission.service_name}\nValor da comissão: R$ ${commission.commission_amount.toFixed(2)}`)) {
+      deleteCommissionMutation.mutate(commission.id);
+    }
+  };
+
+  const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+  // Funções de navegação de mês
+  const goToPreviousMonth = () => {
+    if (selectedMonth === 1) {
+      setSelectedMonth(12);
+      setSelectedYear(selectedYear - 1);
+    } else {
+      setSelectedMonth(selectedMonth - 1);
+    }
+  };
+
+  const goToNextMonth = () => {
+    const currentMonth = new Date().getMonth() + 1;
+    const currentYear = new Date().getFullYear();
+    
+    // Não permite ir para o futuro
+    if (selectedYear === currentYear && selectedMonth === currentMonth) {
+      return;
+    }
+    
+    if (selectedMonth === 12) {
+      setSelectedMonth(1);
+      setSelectedYear(selectedYear + 1);
+    } else {
+      setSelectedMonth(selectedMonth + 1);
+    }
+  };
+
+  const goToCurrentMonth = () => {
+    setSelectedMonth(new Date().getMonth() + 1);
+    setSelectedYear(new Date().getFullYear());
+  };
+
+  const isCurrentMonth = selectedMonth === new Date().getMonth() + 1 && 
+                         selectedYear === new Date().getFullYear();
+
+  // Funções para pegar comissões do mês selecionado (com filtro de reset)
+  const getSelectedMonthCommissions = (barberId) => {
+    const resetDate = barberResetDates[barberId];
+    return commissions.filter(c => 
+      c.barber_id === barberId && 
+      c.month === selectedMonth && 
+      c.year === selectedYear &&
+      (!resetDate || (c.created_date && new Date(c.created_date) > new Date(resetDate)))
+    );
+  };
+

@@ -1,0 +1,145 @@
+
+import React, { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectValue,
+  SelectTrigger,
+} from "@/components/ui/select";
+import { UserX, UserCheck, Calendar as CalendarIcon, AlertCircle, Trash2, Clock } from "lucide-react";
+import { motion } from "framer-motion";
+import { format, startOfToday, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export default function Absence() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [selectedBarber, setSelectedBarber] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [showDialog, setShowDialog] = useState(false);
+  const [absenceType, setAbsenceType] = useState("full_day");
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("12:00");
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const userData = await base44.auth.me();
+        setUser(userData);
+        setIsAdmin(userData.role === 'admin');
+        
+        if (userData.role !== 'admin') {
+          navigate(createPageUrl("Home"));
+        }
+      } catch (error) {
+        console.error('Auth error:', error);
+        navigate(createPageUrl("Home"));
+      }
+    };
+    loadUser();
+  }, [navigate]);
+
+  const { data: barbers, isLoading: barbersLoading } = useQuery({
+    queryKey: ['barbers'],
+    queryFn: () => base44.entities.Barber.filter({ is_active: true }),
+    enabled: isAdmin,
+    initialData: [],
+    refetchInterval: 5000,
+  });
+
+  const { data: absences, isLoading: absencesLoading } = useQuery({
+    queryKey: ['absences'],
+    queryFn: () => base44.entities.Absence.list('-date'),
+    enabled: isAdmin,
+    initialData: [],
+    refetchInterval: 2000,
+    refetchOnWindowFocus: true,
+  });
+
+  const createAbsenceMutation = useMutation({
+    mutationFn: (data) => base44.entities.Absence.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['absences'] });
+      setShowDialog(false);
+      setSelectedBarber(null);
+      setSelectedDate(null);
+      setAbsenceType("full_day");
+      setStartTime("09:00");
+      setEndTime("12:00");
+      alert('Ausência registrada com sucesso!');
+    },
+  });
+
+  const deleteAbsenceMutation = useMutation({
+    mutationFn: (id) => base44.entities.Absence.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['absences'] });
+      alert('Ausência removida com sucesso!');
+    },
+  });
+
+  const handleMarkAbsence = (barber) => {
+    setSelectedBarber(barber);
+    setShowDialog(true);
+  };
+
+  const handleConfirmAbsence = async () => {
+    if (!selectedBarber || !selectedDate) {
+      alert("Por favor, selecione uma data");
+      return;
+    }
+
+    const absenceData = {
+      barber_id: selectedBarber.id,
+      barber_name: selectedBarber.name,
+      date: format(selectedDate, 'yyyy-MM-dd'),
+      is_full_day: absenceType === "full_day",
+    };
+
+    if (absenceType === "partial") {
+      if (!startTime || !endTime) {
+        alert("Por favor, selecione os horários de início e fim");
+        return;
+      }
+      if (startTime >= endTime) {
+        alert("O horário de fim deve ser posterior ao horário de início");
+        return;
+      }
+      absenceData.start_time = startTime;
+      absenceData.end_time = endTime;
+    }
+
+    await createAbsenceMutation.mutateAsync(absenceData);
+  };
+
+  const handleDeleteAbsence = async (absenceId) => {
+    if (confirm('Tem certeza que deseja remover esta ausência?')) {
+      await deleteAbsenceMutation.mutateAsync(absenceId);
+    }
+  };
+
+  const hasAbsenceToday = (barberId) => {
+    const today = format(startOfToday(), 'yyyy-MM-dd');
+    return absences.some(a => a.barber_id === barberId && a.date === today);
+  };
+

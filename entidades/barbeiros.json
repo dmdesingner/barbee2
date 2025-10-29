@@ -1,0 +1,71 @@
+{
+  "name": "Barber",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome do barbeiro"
+    },
+    "photo_url": {
+      "type": "string",
+      "description": "URL da foto do barbeiro"
+    },
+    "specialties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Especialidades do barbeiro"
+    },
+    "bio": {
+      "type": "string",
+      "description": "Biografia do barbeiro"
+    },
+    "rating": {
+      "type": "number",
+      "description": "Avalia\u00e7\u00e3o m\u00e9dia (0-5)",
+      "default": 5
+    },
+    "total_reviews": {
+      "type": "number",
+      "description": "Total de avalia\u00e7\u00f5es",
+      "default": 0
+    },
+    "is_active": {
+      "type": "boolean",
+      "description": "Se o barbeiro est\u00e1 ativo",
+      "default": true
+    },
+    "work_hours": {
+      "type": "object",
+      "description": "Hor\u00e1rios de trabalho",
+      "properties": {
+        "monday": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tuesday": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wednesday": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "thursday": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "friday": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }

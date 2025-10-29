@@ -1,0 +1,37 @@
+{
+  "name": "MonthlyReport",
+  "type": "object",
+  "properties": {
+    "month": {
+      "type": "string",
+      "description": "M\u00eas e ano do relat\u00f3rio (ex: Janeiro 2025)"
+    },
+    "year": {
+      "type": "number",
+      "description": "Ano do relat\u00f3rio"
+    },
+    "month_number": {
+      "type": "number",
+      "description": "N\u00famero do m\u00eas (1-12)"
+    },
+    "total_appointments": {
+      "type": "number",
+      "description": "Total de agendamentos do m\u00eas",
+      "default": 0
+    },
+    "completed_appointments": {
+      "type": "number",
+      "description": "Total de agendamentos conclu\u00eddos",
+      "default": 0
+    },
+    "total_revenue": {
+      "type": "number",
+      "description": "Faturamento total do m\u00eas em reais",
+      "default": 0
+    },
+    "average_rating": {
+      "type": "number",
+      "description": "Avalia\u00e7\u00e3o m\u00e9dia do m\u00eas",
+      "default": 0
+    },
+ 

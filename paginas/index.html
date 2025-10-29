@@ -1,0 +1,249 @@
+
+import React from "react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { 
+  Calendar, 
+  Scissors, 
+  Users, 
+  Trophy, 
+  Star,
+  ArrowRight,
+  Clock,
+  Award,
+  Sparkles
+} from "lucide-react";
+import { motion } from "framer-motion";
+
+export default function Home() {
+  const features = [
+    {
+      icon: Calendar,
+      title: "Agendamento Online",
+      description: "Agende seu horário de forma rápida e prática",
+      color: "from-amber-500 to-amber-600",
+      link: createPageUrl("Booking")
+    },
+    {
+      icon: Scissors,
+      title: "Serviços Premium",
+      description: "Cortes, barbas e tratamentos especializados",
+      color: "from-yellow-500 to-amber-500",
+      link: createPageUrl("Services")
+    },
+    {
+      icon: Users,
+      title: "Barbeiros Experientes",
+      description: "Profissionais qualificados e dedicados",
+      color: "from-amber-600 to-yellow-600",
+      link: createPageUrl("Barbers")
+    },
+    {
+      icon: Trophy,
+      title: "Programa de Fidelidade",
+      description: "Ganhe pontos e cortes gratuitos",
+      color: "from-yellow-600 to-amber-700",
+      link: createPageUrl("Loyalty")
+    }
+  ];
+
+  const stats = [
+    { icon: Star, value: "5.0", label: "Avaliação" },
+    { icon: Users, value: "500+", label: "Clientes" },
+    { icon: Award, value: "10+", label: "Anos" },
+    { icon: Scissors, value: "1000+", label: "Cortes/Mês" }
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0a]">
+      {/* Hero Section */}
+      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+        <div 
+          className="absolute inset-0 z-0"
+          style={{
+            backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url(https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=1600&q=80)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundAttachment: 'fixed'
+          }}
+        />
+        
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500/10 border border-amber-500/30 rounded-full mb-6">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span className="text-amber-400 text-sm font-medium">Estilo, Tradição e Excelência</span>
+            </div>
+            
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6 text-white">
+              Barbearia <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">Digão</span>
+            </h1>
+            
+            <p className="text-xl sm:text-2xl text-zinc-300 mb-8 max-w-3xl mx-auto">
+              Mais que um corte de cabelo, uma experiência única de estilo e confiança
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Link to={createPageUrl("Booking")}>
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-lg px-8 py-6 rounded-xl shadow-lg shadow-amber-500/30 hover:shadow-amber-500/50 transition-all group"
+                >
+                  Agendar Agora
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              
+              <Link to={createPageUrl("Services")}>
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-2 border-amber-500 text-amber-400 hover:bg-amber-500/10 font-bold text-lg px-8 py-6 rounded-xl"
+                >
+                  Ver Serviços
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-16"
+          >
+            {stats.map((stat, index) => (
+              <div key={index} className="bg-zinc-900/50 backdrop-blur-sm border border-zinc-800 rounded-xl p-6 hover:border-amber-500/50 transition-all">
+                <stat.icon className="w-8 h-8 text-amber-400 mx-auto mb-3" />
+                <p className="text-3xl font-bold text-white mb-1">{stat.value}</p>
+                <p className="text-sm text-zinc-400">{stat.label}</p>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1, duration: 1 }}
+          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+        >
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="w-6 h-10 border-2 border-amber-500 rounded-full flex justify-center pt-2"
+          >
+            <div className="w-1 h-3 bg-amber-500 rounded-full" />
+          </motion.div>
+        </motion.div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#0a0a0a] to-[#1a1a1a]">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl font-bold text-white mb-4">
+              Por que escolher a <span className="text-amber-400">Digão</span>?
+            </h2>
+            <p className="text-zinc-400 text-lg">Experiência completa para você</p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+              >
+                <Link to={feature.link}>
+                  <Card className="bg-zinc-900 border-zinc-800 p-6 h-full hover:border-amber-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-2 group cursor-pointer">
+                    <div className={`w-14 h-14 bg-gradient-to-br ${feature.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                      <feature.icon className="w-7 h-7 text-black" />
+                    </div>
+                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors">
+                      {feature.title}
+                    </h3>
+                    <p className="text-zinc-400">{feature.description}</p>
+                    <div className="flex items-center gap-2 text-amber-400 mt-4 group-hover:gap-3 transition-all">
+                      <span className="text-sm font-medium">Explorar</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </div>
+                  </Card>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="max-w-5xl mx-auto"
+        >
+          <Card className="bg-gradient-to-br from-amber-500 to-amber-600 border-0 p-12 text-center relative overflow-hidden">
+            <div className="absolute inset-0 opacity-10">
+              <div 
+                style={{
+                  backgroundImage: 'url(https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=800&q=80)',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center'
+                }}
+                className="w-full h-full"
+              />
+            </div>
+            <div className="relative z-10">
+              <Clock className="w-16 h-16 mx-auto mb-6 text-black" />
+              <h2 className="text-4xl font-bold text-black mb-4">
+                Pronto para renovar seu visual?
+              </h2>
+              <p className="text-black/80 text-lg mb-8 max-w-2xl mx-auto">
+                Agende seu horário agora e garanta o melhor atendimento com nossos profissionais
+              </p>
+              <Link to={createPageUrl("Booking")}>
+                <Button 
+                  size="lg" 
+                  className="bg-black hover:bg-zinc-900 text-white font-bold text-lg px-8 py-6 rounded-xl shadow-xl"
+                >
+                  Fazer Agendamento
+                  <Calendar className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
+          </Card>
+        </motion.div>
+      </section>
+
+      {/* Contact Info */}
+      <section className="py-12 px-4 sm:px-6 lg:px-8 bg-zinc-900 border-t border-zinc-800">
+        <div className="max-w-7xl mx-auto text-center">
+          <p className="text-zinc-400 mb-2">Horário de Funcionamento</p>
+          <p className="text-white font-semibold text-lg">
+            Segunda a Sexta: 09:00 às 19:30 | Sábado: 08:00 às 18:00
+          </p>
+          <p className="text-zinc-500 text-sm mt-1">Domingo: Fechado</p>
+        </div>
+      </section>
+    </div>
+  );
+}

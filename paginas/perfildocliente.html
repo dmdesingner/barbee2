@@ -1,0 +1,145 @@
+
+import React, { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { 
+  User, 
+  Calendar, 
+  Clock, 
+  DollarSign, 
+  Star,
+  Phone,
+  Mail,
+  Camera,
+  Edit,
+  X,
+  AlertCircle,
+  CheckCircle,
+  Scissors
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { format, parseISO, differenceInMinutes } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+
+export default function ClientProfile() {
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  
+  const [editData, setEditData] = useState({
+    full_name: '',
+    phone: '',
+    photo_url: ''
+  });
+
+  useEffect(() => {
+    const guestMode = localStorage.getItem('guest_mode');
+    if (guestMode === 'true') {
+      setIsGuest(true);
+      return;
+    }
+
+    const loadUser = async () => {
+      try {
+        const userData = await base44.auth.me();
+        setUser(userData);
+        setEditData({
+          full_name: userData.full_name || '',
+          phone: userData.phone || '',
+          photo_url: userData.photo_url || ''
+        });
+      } catch (error) {
+        console.error('Error loading user:', error);
+      }
+    };
+    loadUser();
+  }, []);
+
+  const { data: appointments, isLoading } = useQuery({
+    queryKey: ['client-appointments', user?.email, user?.phone],
+    queryFn: async () => {
+      if (!user?.email) return [];
+      
+      // Buscar agendamentos pelo email real ou pelo telefone
+      const byEmail = await base44.entities.Appointment.filter({ 
+        client_email: user.email 
+      }, '-created_date');
+      
+      // Se o usuário tem telefone, buscar também por agendamentos feitos antes do login
+      if (user.phone) {
+        const byPhone = await base44.entities.Appointment.filter({ 
+          client_phone: user.phone 
+        }, '-created_date');
+        
+        // Combinar e remover duplicatas
+        const combined = [...byEmail, ...byPhone];
+        const unique = combined.filter((item, index, self) => 
+          index === self.findIndex((t) => t.id === item.id)
+        );
+        
+        return unique.sort((a, b) => 
+          new Date(b.created_date) - new Date(a.created_date)
+        );
+      }
+      
+      return byEmail;
+    },
+    enabled: !!user?.email,
+    initialData: [],
+    refetchInterval: 2000,
+    refetchOnWindowFocus: true,
+  });
+
+  const cancelAppointmentMutation = useMutation({
+    mutationFn: ({ id }) => base44.entities.Appointment.update(id, { status: 'cancelado' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['client-appointments'] });
+      toast.success('Agendamento cancelado com sucesso!');
+    },
+    onError: () => {
+      toast.error('Erro ao cancelar agendamento');
+    }
+  });
+
+  const updateProfileMutation = useMutation({
+    mutationFn: (data) => base44.auth.updateMe(data),
+    onSuccess: (updatedUser) => {
+      setUser(updatedUser);
+      setEditMode(false);
+      toast.success('Perfil atualizado com sucesso!');
+    },
+    onError: () => {
+      toast.error('Erro ao atualizar perfil');
+    }
+  });
+
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setEditData({ ...editData, photo_url: file_url });
+      toast.success('Foto carregada!');
+    } catch (error) {
+      toast.error('Erro ao fazer upload da foto');
+    } finally {
+      setUploading(false);
+    }
+  };

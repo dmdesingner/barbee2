@@ -1,0 +1,37 @@
+{
+  "name": "Commission",
+  "type": "object",
+  "properties": {
+    "barber_id": {
+      "type": "string",
+      "description": "ID do barbeiro"
+    },
+    "barber_name": {
+      "type": "string",
+      "description": "Nome do barbeiro"
+    },
+    "appointment_id": {
+      "type": "string",
+      "description": "ID do agendamento relacionado"
+    },
+    "service_name": {
+      "type": "string",
+      "description": "Nome do servi\u00e7o realizado"
+    },
+    "service_price": {
+      "type": "number",
+      "description": "Valor total do servi\u00e7o"
+    },
+    "commission_percentage": {
+      "type": "number",
+      "description": "Porcentagem da comiss\u00e3o",
+      "default": 60
+    },
+    "commission_amount": {
+      "type": "number",
+      "description": "Valor da comiss\u00e3o (60% do servi\u00e7o)"
+    },
+    "client_name": {
+      "type": "string",
+      "description": "Nome do cliente"
+ 

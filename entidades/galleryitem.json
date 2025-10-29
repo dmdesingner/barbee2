@@ -1,0 +1,46 @@
+{
+  "name": "GalleryItem",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo da foto"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "URL da imagem"
+    },
+    "before_image_url": {
+      "type": "string",
+      "description": "URL da imagem antes"
+    },
+    "after_image_url": {
+      "type": "string",
+      "description": "URL da imagem depois"
+    },
+    "barber_id": {
+      "type": "string",
+      "description": "ID do barbeiro"
+    },
+    "barber_name": {
+      "type": "string",
+      "description": "Nome do barbeiro"
+    },
+    "service_type": {
+      "type": "string",
+      "description": "Tipo de servi\u00e7o realizado"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "description": "Se \u00e9 destaque do m\u00eas",
+      "default": false
+    },
+    "likes": {
+      "type": "number",
+      "description": "N\u00famero de curtidas",
+      "default": 0
+    }
+  },
+  "required": [
+    "image_url"
+ 
